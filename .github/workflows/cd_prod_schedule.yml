@@ -46,10 +46,10 @@ jobs:
           GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'ae-portfolio-sandbox' }}
         run: |
-          mkdir -p ~/.dbt
-          echo "${GCP_SA_KEY}" > ~/.dbt/bq-key.json
+          mkdir -p "${HOME}/.dbt"
+          echo "${GCP_SA_KEY}" > "${HOME}/.dbt/bq-key.json"
 
-          cat << EOF > ~/.dbt/profiles.yml
+          cat << EOF > "${HOME}/.dbt/profiles.yml"
           analytics_dbt:
             target: prod
             outputs:
@@ -60,7 +60,7 @@ jobs:
                 dataset: analytics_prod
                 location: asia-southeast3
                 threads: 4
-                keyfile: ~/.dbt/bq-key.json
+                keyfile: ${HOME}/.dbt/bq-key.json
           EOF
 
       - name: Install dbt dependencies
