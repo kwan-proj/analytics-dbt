@@ -12,5 +12,5 @@ exposures:
       - ref('fct_bookings')
       - ref('mart_funnel_daily')
     owner:
-      name: Analytics Engineering
-      email: analytics@example.com
+      name: Kwan (Analytics Engineering)
+      email: p.pichet8@gmail.com
