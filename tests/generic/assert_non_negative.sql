@@ -1,4 +1,4 @@
-{% test assert_positive_value(model, column_name) %}
+{% test assert_non_negative(model, column_name) %}
 select
     {{ column_name }} as invalid_value
 from {{ model }}
