@@ -1,0 +1,16 @@
+version: 2
+
+exposures:
+  - name: travel_executive_funnel_dashboard
+    label: Travel Executive Funnel & Revenue Dashboard
+    type: dashboard
+    maturity: high
+    description: >
+      Executive BI dashboard tracking daily APAC booking funnel conversion,
+      cancellation rates, average lead time, and USD-normalized net revenue by country.
+    depends_on:
+      - ref('fct_bookings')
+      - ref('mart_funnel_daily')
+    owner:
+      name: Analytics Engineering
+      email: analytics@example.com

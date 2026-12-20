@@ -1,0 +1,16 @@
+property_id,property_name,property_type,country_code,city,star_rating,is_active,created_at
+PROP_001,The Siam Heritage Bangkok,Boutique,TH,Bangkok,4.5,true,2023-01-15 08:30:00
+PROP_002,Marina Bay View Hotel,Hotel,SG,Singapore,5.0,true,2023-02-01 10:00:00
+PROP_003,Shinjuku Garden Suite,Apartment,JP,Tokyo,4.0,true,2023-02-15 12:00:00
+PROP_004,Kyoto Ryokan Zen,Boutique,JP,Kyoto,4.8,true,2023-03-01 09:15:00
+PROP_005,Ubud Rainforest Villa,Villa,ID,Bali,4.7,true,2023-03-20 14:00:00
+PROP_006,Phuket Sunset Resort,Resort,TH,Phuket,4.6,true,2023-04-05 11:30:00
+PROP_007,Gangnam Premier Suites,Hotel,KR,Seoul,4.3,true,2023-04-18 16:20:00
+PROP_008,Sentosa Cove Luxury Villa,Villa,SG,Singapore,4.9,true,2023-05-02 08:45:00
+PROP_009,Canggu Surf Retreat,Resort,ID,Bali,4.2,true,2023-05-15 13:10:00
+PROP_010,Da Nang Beachfront Resort,Resort,VN,Da Nang,4.4,true,2023-06-01 10:00:00
+PROP_011,Sukhumvit Loft Residence,Apartment,TH,Bangkok,3.9,true,2023-06-20 15:40:00
+PROP_012,Myeongdong Cozy Studio,Apartment,KR,Seoul,4.1,true,2023-07-05 09:00:00
+PROP_013,Seminyak Oasis Villa,Villa,ID,Bali,4.8,true,2023-07-22 17:00:00
+PROP_014,Ginza Executive Hotel,Hotel,JP,Tokyo,4.6,true,2023-08-10 11:00:00
+PROP_015,Chiang Mai Mountain Resort,Resort,TH,Chiang Mai,4.5,true,2023-08-25 14:30:00

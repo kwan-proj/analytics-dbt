@@ -1,0 +1,58 @@
+name: 'analytics_dbt'
+version: '1.0.0'
+config-version: 2
+
+profile: 'analytics_dbt'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  analytics_dbt:
+    +quote_columns: false
+    fx_rates:
+      +column_types:
+        rate_date: date
+        currency: string
+        rate_to_usd: numeric
+    properties:
+      +column_types:
+        property_id: string
+        property_name: string
+        property_type: string
+        country_code: string
+        city: string
+        star_rating: float64
+        is_active: bool
+        created_at: timestamp
+    bookings_raw:
+      +column_types:
+        booking_id: string
+        user_id: string
+        property_id: string
+        booking_status: string
+        booking_created_at: timestamp
+        check_in_date: date
+        check_out_date: date
+        num_guests: int64
+        currency: string
+        gross_amount_local: numeric
+        discount_amount_local: numeric
+        cancellation_timestamp: timestamp
+
+models:
+  analytics_dbt:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

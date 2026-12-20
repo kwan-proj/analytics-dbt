@@ -1,0 +1,19 @@
+analytics_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: service-account
+      project: your-gcp-project-id
+      dataset: analytics_dev
+      location: asia-southeast3
+      threads: 4
+      keyfile: /path/to/your/service-account-key.json
+    prod:
+      type: bigquery
+      method: service-account
+      project: your-gcp-project-id
+      dataset: analytics_prod
+      location: asia-southeast3
+      threads: 4
+      keyfile: /path/to/your/service-account-key.json

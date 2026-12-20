@@ -1,0 +1,122 @@
+version: 2
+
+models:
+  - name: stg_bookings
+    description: "Staged travel bookings with clean types, normalized status, and calculated net local amounts."
+    columns:
+      - name: booking_id
+        description: "Unique identifier for each booking transaction."
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Identifier for the user who placed the booking."
+        tests:
+          - not_null
+      - name: property_id
+        description: "Foreign key referencing the booked property."
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_properties')
+              field: property_id
+      - name: booking_status
+        description: "Standardized booking lifecycle status (confirmed, completed, cancelled, pending)."
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['confirmed', 'completed', 'cancelled', 'pending']
+      - name: booking_created_at
+        description: "Timestamp when the booking was initiated."
+        tests:
+          - not_null
+      - name: booking_date
+        description: "Date component of booking creation."
+        tests:
+          - not_null
+      - name: check_in_date
+        description: "Scheduled check-in date."
+        tests:
+          - not_null
+      - name: check_out_date
+        description: "Scheduled check-out date."
+        tests:
+          - not_null
+      - name: num_guests
+        description: "Total number of guests included in the reservation."
+        tests:
+          - not_null
+      - name: currency
+        description: "Three-letter ISO currency code used for payment."
+        tests:
+          - not_null
+      - name: gross_amount_local
+        description: "Gross booking amount in local currency before discounts."
+        tests:
+          - not_null
+      - name: discount_amount_local
+        description: "Discount applied in local currency."
+        tests:
+          - not_null
+      - name: net_amount_local
+        description: "Net booking revenue in local currency after discount."
+        tests:
+          - not_null
+      - name: cancellation_timestamp
+        description: "Timestamp when the booking was cancelled (null if active)."
+
+  - name: stg_properties
+    description: "Staged property dimension with cleaned string types and country codes."
+    columns:
+      - name: property_id
+        description: "Primary key for the property."
+        tests:
+          - unique
+          - not_null
+      - name: property_name
+        description: "Name of the travel accommodation."
+        tests:
+          - not_null
+      - name: property_type
+        description: "Category of accommodation (e.g., Hotel, Resort, Villa, Apartment, Boutique)."
+        tests:
+          - not_null
+      - name: country_code
+        description: "ISO 3166-1 alpha-2 country code."
+        tests:
+          - not_null
+      - name: city
+        description: "City where the property is located."
+        tests:
+          - not_null
+      - name: star_rating
+        description: "Star rating between 1.0 and 5.0."
+      - name: is_active
+        description: "Flag indicating whether property is currently bookable."
+        tests:
+          - not_null
+      - name: created_at
+        description: "Timestamp when property was listed."
+        tests:
+          - not_null
+
+  - name: stg_fx_rates
+    description: "Staged foreign exchange daily conversion rates to USD."
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - rate_date
+            - currency
+    columns:
+      - name: rate_date
+        description: "Date of the recorded FX exchange rate."
+        tests:
+          - not_null
+      - name: currency
+        description: "Source currency ISO code."
+        tests:
+          - not_null
+      - name: rate_to_usd
+        description: "Multiplier to convert local currency amount to USD."
+        tests:
+          - not_null

@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: int_booking_lifecycle
+    description: "Intermediate model enriching bookings with property dimensions, USD conversion, and booking lifecycle durations."
+    columns:
+      - name: booking_id
+        description: "Primary key of the booking."
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Identifier for the booking customer."
+        tests:
+          - not_null
+      - name: property_id
+        description: "Foreign key for the property."
+        tests:
+          - not_null
+      - name: property_name
+        description: "Name of the booked property."
+      - name: property_type
+        description: "Category of accommodation."
+      - name: country_code
+        description: "Country of property location."
+      - name: city
+        description: "City of property location."
+      - name: booking_status
+        description: "Current booking status."
+        tests:
+          - not_null
+      - name: booking_created_at
+        description: "Timestamp of booking creation."
+        tests:
+          - not_null
+      - name: booking_date
+        description: "Date of booking creation."
+        tests:
+          - not_null
+      - name: check_in_date
+        description: "Check-in date."
+        tests:
+          - not_null
+      - name: check_out_date
+        description: "Check-out date."
+        tests:
+          - not_null
+      - name: num_guests
+        description: "Guest headcount."
+        tests:
+          - not_null
+      - name: length_of_stay_days
+        description: "Calculated stay length in days."
+        tests:
+          - not_null
+      - name: lead_time_days
+        description: "Days between reservation creation and check-in date."
+        tests:
+          - not_null
+      - name: currency
+        description: "Transaction currency."
+        tests:
+          - not_null
+      - name: rate_to_usd
+        description: "Exchange rate applied to convert to USD."
+        tests:
+          - not_null
+      - name: gross_amount_local
+        description: "Local currency gross amount."
+      - name: discount_amount_local
+        description: "Local currency discount amount."
+      - name: net_amount_local
+        description: "Local currency net revenue."
+      - name: gross_amount_usd
+        description: "Normalized USD gross amount."
+      - name: discount_amount_usd
+        description: "Normalized USD discount amount."
+      - name: net_amount_usd
+        description: "Normalized USD net revenue."
+      - name: is_cancelled
+        description: "Boolean flag indicating if the reservation was cancelled."
+        tests:
+          - not_null
+      - name: lifecycle_stage
+        description: "Normalized lifecycle categorization."
+        tests:
+          - not_null

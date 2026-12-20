@@ -1,0 +1,6 @@
+{% test assert_positive_value(model, column_name) %}
+select
+    {{ column_name }} as invalid_value
+from {{ model }}
+where {{ column_name }} < 0
+{% endtest %}

@@ -1,0 +1,77 @@
+name: CI Pull Request Check
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+    paths:
+      - 'models/**'
+      - 'seeds/**'
+      - 'tests/**'
+      - 'macros/**'
+      - 'dbt_project.yml'
+      - 'packages.yml'
+      - '.sqlfluff'
+      - '.github/workflows/ci_pr_check.yml'
+
+concurrency:
+  group: ci-pr-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-validate:
+    name: SQLFluff Lint & dbt Build (asia-southeast3)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dbt-bigquery and SQLFluff
+        run: |
+          python -m pip install --upgrade pip
+          pip install "dbt-bigquery>=1.8.0,<1.9.0" "sqlfluff>=3.0.0" "sqlfluff-templater-dbt>=3.0.0"
+
+      - name: Configure dbt Profiles for BigQuery (asia-southeast3)
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'ae-portfolio-sandbox' }}
+        run: |
+          mkdir -p ~/.dbt
+          echo "${GCP_SA_KEY}" > ~/.dbt/bq-key.json
+
+          cat << EOF > ~/.dbt/profiles.yml
+          analytics_dbt:
+            target: dev
+            outputs:
+              dev:
+                type: bigquery
+                method: service-account
+                project: ${GCP_PROJECT_ID}
+                dataset: analytics_dev
+                location: asia-southeast3
+                threads: 4
+                keyfile: ~/.dbt/bq-key.json
+          EOF
+
+      - name: Install dbt dependencies
+        run: dbt deps
+
+      - name: Run SQLFluff Linting
+        run: sqlfluff lint models/
+
+      - name: Test BigQuery Connection (dbt debug)
+        run: dbt debug --target dev
+
+      - name: Execute dbt Build (Seeds, Staging, Intermediate, Marts & Tests)
+        run: dbt build --target dev

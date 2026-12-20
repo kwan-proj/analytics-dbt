@@ -1,0 +1,94 @@
+name: CD Production Deploy & Scheduled Run
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    # Run weekly on Monday at 02:00 UTC (09:00 UTC+7)
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cd-prod
+  cancel-in-progress: false
+
+jobs:
+  build-prod-and-docs:
+    name: dbt Build Prod & Deploy Docs (asia-southeast3)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dbt-bigquery
+        run: |
+          python -m pip install --upgrade pip
+          pip install "dbt-bigquery>=1.8.0,<1.9.0"
+
+      - name: Configure dbt Profiles for BigQuery Prod (asia-southeast3)
+        env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'ae-portfolio-sandbox' }}
+        run: |
+          mkdir -p ~/.dbt
+          echo "${GCP_SA_KEY}" > ~/.dbt/bq-key.json
+
+          cat << EOF > ~/.dbt/profiles.yml
+          analytics_dbt:
+            target: prod
+            outputs:
+              prod:
+                type: bigquery
+                method: service-account
+                project: ${GCP_PROJECT_ID}
+                dataset: analytics_prod
+                location: asia-southeast3
+                threads: 4
+                keyfile: ~/.dbt/bq-key.json
+          EOF
+
+      - name: Install dbt dependencies
+        run: dbt deps
+
+      - name: Verify Prod Connection
+        run: dbt debug --target prod
+
+      - name: Run Production dbt Build
+        run: dbt build --target prod
+
+      - name: Generate dbt Documentation (Static)
+        run: |
+          dbt docs generate --static
+          if [ -f target/static_index.html ]; then
+            cp target/static_index.html target/index.html
+          elif [ ! -f target/index.html ]; then
+            dbt docs generate
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload Docs Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'target'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
