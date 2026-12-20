@@ -10,9 +10,6 @@ A production-grade **dbt-bigquery** analytics engineering project modeling multi
 ---
 
 ## Architecture & Lineage
-
-![dbt Lineage Graph](docs/lineage-graph.png)
-
 ```mermaid
 flowchart LR
     subgraph Seeds["Bronze: Raw Seeds (asia-southeast3)"]
